@@ -152,3 +152,23 @@ fn convert_likelihood_interface(likelihood: &JsValue) -> Result<Likelihood, JsEr
         .map_err(|e| JsError::new(&format!("Failed to convert to Likelihood: {e}")))?;
     Ok(likelihood)
 }
+
+#[wasm_bindgen]
+pub fn bayesfactor_batch(
+    likelihood: &JsValue,
+    alternative_priors: Vec<JsValue>,
+    null_prior: &JsValue,
+) -> Result<Vec<f64>, JsError> {
+    let likelihood = convert_likelihood_interface(likelihood)?;
+    let null_prior = convert_prior_interface(null_prior)?;
+    let denominator = (likelihood * null_prior).integral()?;
+    Ok(alternative_priors
+        .iter()
+        .map(|definition| {
+            let prior = convert_prior_interface(definition).ok()?;
+            let numerator = (likelihood * prior).integral().ok()?;
+            Some(numerator / denominator)
+        })
+        .map(|bf| bf.unwrap_or(f64::NAN))
+        .collect())
+}
