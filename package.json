@@ -1,0 +1,17 @@
+{
+  "name": "bayesplay-wasm",
+  "version": "0.1.0",
+  "description": "Bayesian analysis powered by Rust/WASM with inlined binary",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}
