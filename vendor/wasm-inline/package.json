@@ -1,0 +1,27 @@
+{
+  "name": "wasm-inline",
+  "version": "0.1.0",
+  "description": "Inline wasm-pack --target web output into a self-contained ES module",
+  "type": "module",
+  "bin": {
+    "wasm-inline": "./bin/wasm-inline.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=18.3"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": ["wasm", "wasm-pack", "wasm-bindgen", "inline", "base64"],
+  "license": "MIT"
+}
