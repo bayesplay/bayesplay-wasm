@@ -2,6 +2,8 @@
 
 export function bayesfactor(likelihood: any, alternative_prior: any, null_prior: any): number;
 
+export function bayesfactor_batch(likelihood: any, alternative_priors: any[], null_prior: any): Float64Array;
+
 export function likelihood_plot(likelihood: any, x_values: Float64Array): any;
 
 export function multi_plot(likelihood: any, prior: any, x_values: Float64Array): any;
