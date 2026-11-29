@@ -158,17 +158,15 @@ pub fn bayesfactor_batch(
     likelihood: &JsValue,
     alternative_priors: Vec<JsValue>,
     null_prior: &JsValue,
-) -> Result<Vec<f64>, JsError> {
+) -> Result<JsValue, JsError> {
     let likelihood = convert_likelihood_interface(likelihood)?;
     let null_prior = convert_prior_interface(null_prior)?;
-    let denominator = (likelihood * null_prior).integral()?;
-    Ok(alternative_priors
+    let alt_priors = alternative_priors
         .iter()
-        .map(|definition| {
-            let prior = convert_prior_interface(definition).ok()?;
-            let numerator = (likelihood * prior).integral().ok()?;
-            Some(numerator / denominator)
-        })
-        .map(|bf| bf.unwrap_or(f64::NAN))
-        .collect())
+        .map(|x| convert_prior_interface(x).ok())
+        .collect::<Vec<Option<Prior>>>();
+    let result = bayesfactors(likelihood, &alt_priors, null_prior)
+        .map_err(|e| JsError::new(&e.to_string()))?;
+    serde_wasm_bindgen::to_value(&result)
+        .map_err(|e| JsError::new(&format!("Failed to serialize output: {e}")))
 }
