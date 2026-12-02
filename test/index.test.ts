@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { predictive_plot } from "../dist/index.js";
+import { predictive_plot, robustness_batch } from "../dist/index.js";
 
 const spec = (family: string, parameters: Record<string, number | null>) => ({
   family,
@@ -37,4 +37,19 @@ test("empty grids and failed evaluations preserve plotting conventions", () => {
 test("malformed interfaces report errors", () => {
   expect(() => predictive_plot({}, prior, new Float64Array([0]))).toThrow("Failed to parse likelihood");
   expect(() => predictive_plot(likelihood, {}, new Float64Array([0]))).toThrow("Failed to parse prior");
+});
+
+test("the inline package exports robustness and reports invalid requests", () => {
+  const request = {
+    likelihood,
+    alternative: prior,
+    null: spec("point", { point: 0 }),
+    vary: [{ name: "ll", lower: -1, upper: 1 }],
+  };
+  const sweep = robustness_batch(request);
+  expect(sweep.x).toHaveLength(101);
+  expect(sweep.original).toBeNull();
+  expect(sweep.robust).toBeNull();
+  expect(() => robustness_batch({ ...request, vary: [] })).toThrow("one or two parameters");
+  expect(() => robustness_batch({})).toThrow("Failed to parse robustness request");
 });

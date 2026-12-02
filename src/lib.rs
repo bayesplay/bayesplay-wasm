@@ -1,6 +1,5 @@
 use bayesplay::prelude::*;
-use interface::LikelihoodInterface;
-use interface::PriorInterface;
+use interface::{LikelihoodInterface, PriorInterface, RobustnessInterface};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
@@ -169,4 +168,16 @@ pub fn bayesfactor_batch(
         .map_err(|e| JsError::new(&e.to_string()))?;
     serde_wasm_bindgen::to_value(&result)
         .map_err(|e| JsError::new(&format!("Failed to serialize output: {e}")))
+}
+
+/// Evaluate a robustness sweep or grid, varying one or two prior parameters.
+#[wasm_bindgen]
+pub fn robustness_batch(request: JsValue) -> Result<JsValue, JsError> {
+    let request: RobustnessInterface = serde_wasm_bindgen::from_value(request)
+        .map_err(|error| JsError::new(&format!("Failed to parse robustness request: {error}")))?;
+    let output =
+        interface::robustness(request).map_err(|error| JsError::new(&error.to_string()))?;
+    output
+        .serialize(&serde_wasm_bindgen::Serializer::new().serialize_missing_as_null(true))
+        .map_err(|error| JsError::new(&format!("Failed to serialize robustness output: {error}")))
 }
