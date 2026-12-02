@@ -18,3 +18,8 @@ export function multi_plot(likelihood: any, prior: any, x_values: Float64Array |
 export function predictive_plot(likelihood: any, prior: any, x_values: Float64Array | number[]): any;
 
 export function prior_plot(prior: any, x_values: Float64Array | number[]): any;
+
+/**
+ * Evaluate a robustness sweep or grid, varying one or two prior parameters.
+ */
+export function robustness_batch(request: any): any;
