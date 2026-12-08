@@ -1,5 +1,5 @@
 use bayesplay::prelude::*;
-use interface::{LikelihoodInterface, PriorInterface, RobustnessInterface};
+use interface::{LikelihoodInterface, PlannedRates, PriorInterface, RobustnessInterface, SequentialPlanningOutput};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
@@ -180,4 +180,40 @@ pub fn robustness_batch(request: JsValue) -> Result<JsValue, JsError> {
     output
         .serialize(&serde_wasm_bindgen::Serializer::new().serialize_missing_as_null(true))
         .map_err(|error| JsError::new(&format!("Failed to serialize robustness output: {error}")))
+}
+
+/// Evaluate fixed-sample evidence rates in design order.
+#[wasm_bindgen]
+pub fn fixed_planning(request: JsValue) -> Result<JsValue, JsError> {
+    let request = serde_wasm_bindgen::from_value(request).map_err(|error| {
+        JsError::new(&format!("Failed to parse fixed planning request: {error}"))
+    })?;
+    let output: Vec<Option<PlannedRates>> =
+        interface::fixed_planning(request).map_err(|error| JsError::new(&error.to_string()))?;
+    output
+        .serialize(&serde_wasm_bindgen::Serializer::new().serialize_missing_as_null(true))
+        .map_err(|error| {
+            JsError::new(&format!(
+                "Failed to serialize fixed planning output: {error}"
+            ))
+        })
+}
+
+/// Simulate one fixed-effect sequential batch with early stopping.
+#[wasm_bindgen]
+pub fn sequential_planning(request: JsValue) -> Result<JsValue, JsError> {
+    let request = serde_wasm_bindgen::from_value(request).map_err(|error| {
+        JsError::new(&format!(
+            "Failed to parse sequential planning request: {error}"
+        ))
+    })?;
+    let output: Option<SequentialPlanningOutput> = interface::sequential_planning(request)
+        .map_err(|error| JsError::new(&error.to_string()))?;
+    output
+        .serialize(&serde_wasm_bindgen::Serializer::new().serialize_missing_as_null(true))
+        .map_err(|error| {
+            JsError::new(&format!(
+                "Failed to serialize sequential planning output: {error}"
+            ))
+        })
 }
