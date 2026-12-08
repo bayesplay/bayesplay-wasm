@@ -4,6 +4,11 @@ export function bayesfactor(likelihood: any, alternative_prior: any, null_prior:
 
 export function bayesfactor_batch(likelihood: any, alternative_priors: any[], null_prior: any): any;
 
+/**
+ * Evaluate fixed-sample evidence rates in design order.
+ */
+export function fixed_planning(request: any): any;
+
 export function likelihood_plot(likelihood: any, x_values: Float64Array | number[]): any;
 
 export function multi_plot(likelihood: any, prior: any, x_values: Float64Array | number[]): any;
@@ -23,3 +28,8 @@ export function prior_plot(prior: any, x_values: Float64Array | number[]): any;
  * Evaluate a robustness sweep or grid, varying one or two prior parameters.
  */
 export function robustness_batch(request: any): any;
+
+/**
+ * Simulate one fixed-effect sequential batch with early stopping.
+ */
+export function sequential_planning(request: any): any;
